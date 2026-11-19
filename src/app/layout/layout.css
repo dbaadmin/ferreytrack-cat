@@ -1,0 +1,9 @@
+.contenido-panel {
+  min-height: calc(100vh - 188px);
+  padding: clamp(20px, 3vw, 36px) clamp(20px, 4vw, 56px) 48px;
+  background:
+    linear-gradient(rgba(255, 205, 17, 0.018) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 205, 17, 0.018) 1px, transparent 1px),
+    var(--fondo);
+  background-size: 36px 36px;
+}

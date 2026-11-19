@@ -1,0 +1,98 @@
+<section class="pagina">
+  <header class="cabecera-pagina">
+    <div>
+      <span class="eyebrow">Estudiantes / Conexiones</span>
+      <h1>Seguimiento de participantes</h1>
+      <p>Consulte últimas conexiones, tiempo acumulado en VR y el historial completo por alumno.</p>
+    </div>
+    <span class="total">{{ estudiantes.length }} registrados</span>
+  </header>
+
+  <article class="tarjeta-tabla">
+    <div class="tarjeta-cabecera">
+      <h2>Panel general de estudiantes</h2>
+      <input
+        type="search"
+        placeholder="Filtrar por nombre o código..."
+        [value]="busqueda"
+        (input)="busqueda = $any($event.target).value"
+      />
+    </div>
+
+    <div class="tabla-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Estudiante</th>
+            <th>Última conexión</th>
+            <th>APKs practicadas</th>
+            <th>Tiempo total VR</th>
+            <th>Avance promedio</th>
+            <th>Rendimiento</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (estudiante of estudiantesFiltrados; track estudiante.id) {
+            <tr>
+              <td>
+                <strong>{{ estudiante.nombre }}</strong>
+                <small>{{ estudiante.codigo }}</small>
+              </td>
+              <td>{{ estudiante.ultimaConexion | date: 'dd/MM/yyyy HH:mm' }}</td>
+              <td><strong>{{ estudiante.apksPracticadas }}</strong></td>
+              <td>{{ formatoDuracion(estudiante.tiempoTotalMin * 60) }}</td>
+              <td>
+                <div class="avance"><i [style.width.%]="estudiante.promedioAvance"></i></div>
+                <small>{{ estudiante.promedioAvance }}%</small>
+              </td>
+              <td><span [class]="'badge badge--' + claseEstado(estudiante.estado)">{{ estudiante.estado }}</span></td>
+              <td><button type="button" (click)="verHistorial(estudiante)">Ver historial</button></td>
+            </tr>
+          } @empty {
+            <tr><td colspan="7" class="vacio">No hay estudiantes con ese filtro.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </article>
+
+  @if (seleccion) {
+    <article class="tarjeta-tabla historial">
+      <div class="tarjeta-cabecera">
+        <div>
+          <h2>Historial de sesiones · {{ seleccion.nombre }}</h2>
+          <span>{{ seleccion.codigo }} · {{ sesiones.length }} sesiones</span>
+        </div>
+        <button type="button" class="cerrar" (click)="cerrarHistorial()">Cerrar</button>
+      </div>
+
+      <div class="tabla-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>APK</th>
+              <th>Visor</th>
+              <th>Fecha</th>
+              <th>Duración</th>
+              <th>Avance</th>
+              <th>Desempeño</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (sesion of sesiones; track sesion.id) {
+              <tr>
+                <td><strong>{{ nombreApk(sesion.apkId) }}</strong><small>{{ sesion.id }}</small></td>
+                <td>{{ sesion.visor }}</td>
+                <td>{{ sesion.inicio | date: 'dd/MM/yyyy HH:mm' }}</td>
+                <td>{{ formatoDuracion(sesion.duracionSeg) }}</td>
+                <td>{{ sesion.avance }}%</td>
+                <td><span [class]="'badge badge--' + claseEstado(sesion.estado)">{{ sesion.estado }}</span></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </article>
+  }
+</section>

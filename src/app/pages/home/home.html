@@ -1,0 +1,70 @@
+<section class="pagina">
+  <header class="cabecera-pagina">
+    <div>
+      <span class="eyebrow">Home / Resumen General</span>
+      <h1>Bienvenida al panel</h1>
+      <p>Estado general de las prácticas de entrenamiento VR en visores Meta Quest.</p>
+    </div>
+    <span class="sello">Datos actualizados · Nov 2026</span>
+  </header>
+
+  <div class="kpi-grid">
+    <article class="kpi">
+      <span>Módulos VR activos</span>
+      <strong>{{ resumen.apks }}</strong>
+      <small>Catálogo instalado</small>
+    </article>
+    <article class="kpi">
+      <span>Sesiones registradas</span>
+      <strong>{{ resumen.sesionesRegistradas }}</strong>
+      <small>Acumulado histórico</small>
+    </article>
+    <article class="kpi">
+      <span>Estudiantes seguidos</span>
+      <strong>{{ resumen.estudiantes }}</strong>
+      <small>Con conexiones VR</small>
+    </article>
+    <article class="kpi">
+      <span>Aprobación global</span>
+      <strong>{{ resumen.aprobacionGlobal }}%</strong>
+      <small>Promedio por módulo</small>
+    </article>
+  </div>
+
+  <div class="columnas">
+    <article class="tarjeta">
+      <h2>Accesos directos</h2>
+      <div class="accesos">
+        <a routerLink="/panel/apks">
+          <span>02</span>
+          <div><strong>Mis APKs</strong><small>Catálogo y métricas por módulo</small></div>
+          <b>→</b>
+        </a>
+        <a routerLink="/panel/estudiantes">
+          <span>03</span>
+          <div><strong>Estudiantes</strong><small>Conexiones e historial por alumno</small></div>
+          <b>→</b>
+        </a>
+      </div>
+    </article>
+
+    <article class="tarjeta">
+      <h2>Últimas conexiones</h2>
+      <table>
+        <thead>
+          <tr><th>Estudiante</th><th>Visor</th><th>Inicio</th><th>Estado</th></tr>
+        </thead>
+        <tbody>
+          @for (sesion of resumen.conexionesRecientes; track sesion.id) {
+            <tr>
+              <td>{{ nombreEstudiante(sesion.estudianteId) }}</td>
+              <td>{{ sesion.visor }}</td>
+              <td>{{ sesion.inicio | date: 'dd/MM HH:mm' }}</td>
+              <td><span [class]="'badge badge--' + claseEstado(sesion.estado)">{{ sesion.estado }}</span></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </article>
+  </div>
+</section>

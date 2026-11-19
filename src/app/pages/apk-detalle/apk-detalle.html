@@ -1,0 +1,130 @@
+<section class="pagina">
+  <a class="volver" routerLink="/panel/apks">← Volver a Mis APKs</a>
+
+  <header class="cabecera-pagina">
+    <div>
+      <span class="eyebrow">{{ apk.categoria }} · v{{ apk.version }}</span>
+      <h1>{{ apk.nombre }}</h1>
+      <p>{{ apk.descripcion }}</p>
+    </div>
+    <span class="sello">Últimas conexiones y métricas de sesión</span>
+  </header>
+
+  <div class="kpi-grid">
+    <article class="kpi"><span>Total de conexiones</span><strong>{{ kpis.totalSesiones }}</strong><small>Sesiones ejecutadas</small></article>
+    <article class="kpi"><span>Tiempo promedio</span><strong>{{ formatoDuracion(kpis.promedioDuracionSeg) }}</strong><small>Uso efectivo en visor</small></article>
+    <article class="kpi"><span>Completitud promedio</span><strong>{{ kpis.promedioAvance }}%</strong><small>Avance del flujo</small></article>
+    <article class="kpi"><span>Índice de aprobación</span><strong>{{ kpis.indiceAprobacion }}%</strong><small>Sesiones satisfactorias</small></article>
+  </div>
+
+  <article class="tarjeta-tabla">
+    <div class="tarjeta-cabecera">
+      <h2>Últimas conexiones</h2>
+      <span>{{ sesionesFiltradas.length }} registros</span>
+    </div>
+
+    <div class="filtros">
+      <input
+        type="search"
+        placeholder="Buscar alumno o visor..."
+        [value]="busqueda"
+        (input)="busqueda = $any($event.target).value"
+      />
+      <select [value]="estado" (change)="estado = $any($event.target).value">
+        @for (opcion of estados; track opcion) {
+          <option [value]="opcion">{{ opcion }}</option>
+        }
+      </select>
+      <input type="date" [value]="fecha" (change)="fecha = $any($event.target).value" />
+    </div>
+
+    <div class="tabla-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Estudiante / Visor</th>
+            <th>Fecha y hora</th>
+            <th>Duración</th>
+            <th>Actividades</th>
+            <th>Avance</th>
+            <th>Fallos</th>
+            <th>Desempeño</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (sesion of sesionesFiltradas; track sesion.id) {
+            <tr>
+              <td>
+                <strong>{{ nombreEstudiante(sesion.estudianteId) }}</strong>
+                <small>{{ codigoEstudiante(sesion.estudianteId) }} · {{ sesion.visor }}</small>
+              </td>
+              <td>
+                <strong>{{ sesion.inicio | date: 'dd/MM/yyyy HH:mm' }}</strong>
+                <small>Fin {{ sesion.fin | date: 'HH:mm' }}</small>
+              </td>
+              <td>
+                <strong>{{ formatoDuracion(sesion.duracionSeg) }}</strong>
+                @if (sesion.duracionSeg > 1800) {
+                  <small class="alerta-tiempo">Tiempo excesivo</small>
+                } @else if (sesion.duracionSeg < 600) {
+                  <small class="alerta-tiempo">Abandono temprano</small>
+                }
+              </td>
+              <td><strong>{{ sesion.actividadesRealizadas }} / {{ sesion.actividadesTotales }}</strong></td>
+              <td>
+                <div class="avance"><i [style.width.%]="sesion.avance"></i></div>
+                <small>{{ sesion.avance }}%</small>
+              </td>
+              <td>
+                <strong>{{ sesion.erroresLeves }} leves</strong>
+                <small [class.rojo]="sesion.fallosCriticos > 0">{{ sesion.fallosCriticos }} críticos</small>
+              </td>
+              <td><span [class]="'badge badge--' + claseEstado(sesion.estado)">{{ sesion.estado }}</span></td>
+              <td><button type="button" (click)="abrir(sesion)">Ver detalle</button></td>
+            </tr>
+          } @empty {
+            <tr><td colspan="8" class="vacio">No hay conexiones con los filtros seleccionados.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </article>
+</section>
+
+@if (sesionSeleccionada) {
+  <div class="modal-fondo" (click)="cerrar()">
+    <div class="modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <div class="modal-cabecera">
+        <div>
+          <span class="eyebrow">Detalle granular de sesión · {{ sesionSeleccionada.id }}</span>
+          <h2>{{ nombreEstudiante(sesionSeleccionada.estudianteId) }}</h2>
+          <p>{{ sesionSeleccionada.visor }} · {{ sesionSeleccionada.inicio | date: 'dd/MM/yyyy HH:mm' }}</p>
+        </div>
+        <button type="button" class="cerrar" (click)="cerrar()">✕</button>
+      </div>
+
+      <h3>Desglose de actividades</h3>
+      <div class="lista-actividades">
+        @for (actividad of sesionSeleccionada.actividades; track actividad.nombre) {
+          <div class="actividad">
+            <span class="numero">{{ $index + 1 }}</span>
+            <div class="actividad-info">
+              <strong>{{ actividad.nombre }}</strong>
+              @if (actividad.detalleFallo) {
+                <small class="fallo">{{ actividad.detalleFallo }}</small>
+              }
+            </div>
+            <span class="tiempo">{{ actividad.tiempoMin }} min</span>
+            <span [class]="'badge badge--' + claseActividad(actividad.estado)">{{ actividad.estado }}</span>
+          </div>
+        }
+      </div>
+
+      <div class="diagnostico">
+        <span class="eyebrow">Diagnóstico final del sistema</span>
+        <p>{{ sesionSeleccionada.diagnostico }}</p>
+      </div>
+    </div>
+  </div>
+}

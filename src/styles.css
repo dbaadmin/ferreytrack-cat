@@ -1,0 +1,45 @@
+:root {
+  --amarillo: #ffcd11;
+  --verde: #117d25;
+  --fondo: #0d0f12;
+  --panel: #15181d;
+  --panel-2: #1c2027;
+  --linea: #2b3038;
+  --texto: #f5f6f7;
+  --muted: #9aa3ad;
+  --danger: #e5484d;
+  --warning: #f5a524;
+  --ok: #35c46a;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; min-height: 100%; }
+
+body {
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  line-height: 1.5;
+}
+
+h1, h2, h3, strong { color: var(--texto); }
+
+::selection { background: var(--amarillo); color: #121212; }
+
+.badge {
+  display: inline-block;
+  padding: 5px 9px;
+  border: 1px solid currentColor;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.badge--ok { color: var(--ok); background: rgba(53, 196, 106, 0.1); }
+.badge--warn { color: var(--warning); background: rgba(245, 165, 36, 0.1); }
+.badge--danger { color: var(--danger); background: rgba(229, 72, 77, 0.1); }
+
+input, select, button { font-family: inherit; }

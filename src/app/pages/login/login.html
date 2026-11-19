@@ -1,0 +1,64 @@
+<section class="login-section">
+  <div class="login-panel">
+    <span class="etiqueta">Acceso restringido</span>
+    <h2>Panel de Métricas VR</h2>
+    <p class="intro">Ingrese con su cuenta de profesor para consultar la telemetría de los visores Meta Quest.</p>
+
+    <form #form="ngForm" (ngSubmit)="ingresar(form)" novalidate>
+      <label for="usuario">Usuario o correo</label>
+      <input
+        id="usuario"
+        name="usuario"
+        type="text"
+        autocomplete="username"
+        placeholder="profesor"
+        [(ngModel)]="credenciales.usuario"
+        required
+        minlength="4"
+        #usuarioCampo="ngModel"
+      />
+      @if (usuarioCampo.invalid && usuarioCampo.touched) {
+        <small class="error">Ingrese al menos 4 caracteres.</small>
+      }
+
+      <label for="contrasena">Contraseña</label>
+      <input
+        id="contrasena"
+        name="contrasena"
+        type="password"
+        autocomplete="current-password"
+        placeholder="••••••••"
+        [(ngModel)]="credenciales.contrasena"
+        required
+        minlength="6"
+        #contrasenaCampo="ngModel"
+      />
+      @if (contrasenaCampo.invalid && contrasenaCampo.touched) {
+        <small class="error">La contraseña debe tener al menos 6 caracteres.</small>
+      }
+
+      @if (error) {
+        <div class="alerta">Credenciales incorrectas. Verifique los datos e intente nuevamente.</div>
+      }
+
+      <button class="boton boton-primario" type="submit" [disabled]="form.invalid">Ingresar</button>
+    </form>
+
+    <div class="demo">
+      <strong>Credenciales demo</strong>
+      <span>usuario: <code>profesor</code> · contraseña: <code>ferrey2026</code></span>
+    </div>
+  </div>
+
+  <aside class="login-info">
+    <div class="marca-simbolo">FT</div>
+    <h3>FerreyTrack CAT</h3>
+    <p>Seguimiento de entrenamiento en realidad virtual para capacitación técnica minera.</p>
+    <ul>
+      <li>Catálogo y métricas por APK</li>
+      <li>Historial de conexiones por estudiante</li>
+      <li>Diagnóstico granular de cada sesión</li>
+    </ul>
+    <span class="modo">Modo Demo / Datos Simulados</span>
+  </aside>
+</section>

@@ -1,0 +1,36 @@
+.pie-publico {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px clamp(20px, 5vw, 64px);
+  border-top: 1px solid var(--linea);
+  background: #0a0c0f;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.pie-publico strong {
+  color: var(--texto);
+  margin-right: 10px;
+  letter-spacing: 0.6px;
+}
+
+.pie-estado {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.punto {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--verde);
+  box-shadow: 0 0 10px var(--verde);
+}
+
+.separador {
+  color: var(--linea);
+}

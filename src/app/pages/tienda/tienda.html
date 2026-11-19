@@ -1,0 +1,51 @@
+<section class="pagina">
+  <header class="cabecera-pagina">
+    <div>
+      <span class="eyebrow">Mis APKs</span>
+      <h1>Catálogo de módulos VR</h1>
+      <p>Aplicaciones de entrenamiento minero instaladas en los visores Meta Quest.</p>
+    </div>
+    <span class="total">{{ apks.length }} módulos</span>
+  </header>
+
+  <div class="filtros">
+    @for (opcion of categorias; track opcion) {
+      <button type="button" [class.activa]="categoria === opcion" (click)="seleccionar(opcion)">
+        {{ opcion }}
+      </button>
+    }
+  </div>
+
+  <div class="grid-apks">
+    @for (apk of apksFiltrados; track apk.id) {
+      <article class="tarjeta-apk">
+        <div class="tarjeta-top">
+          <span class="categoria">{{ apk.categoria }}</span>
+          <span class="version">v{{ apk.version }}</span>
+        </div>
+
+        <h2>{{ apk.nombre }}</h2>
+        <p>{{ apk.descripcion }}</p>
+
+        <div class="metadatos">
+          <div><strong>{{ apk.totalSesiones }}</strong><span>Sesiones</span></div>
+          <div><strong>{{ apk.actividadesTotales }}</strong><span>Actividades</span></div>
+          <div><strong>{{ apk.duracionEsperadaMin }}m</strong><span>Duración esperada</span></div>
+        </div>
+
+        <div class="salud">
+          <div class="salud-cabecera">
+            <span>Tasa de aprobación</span>
+            <strong>{{ apk.tasaAprobacion }}%</strong>
+          </div>
+          <div class="barra"><i [style.width.%]="apk.tasaAprobacion"></i></div>
+          <span [class]="'badge badge--' + claseSalud(apk.tasaAprobacion)">
+            {{ apk.tasaAprobacion >= 90 ? 'Excelente' : apk.tasaAprobacion >= 80 ? 'Estable' : 'Atención' }}
+          </span>
+        </div>
+
+        <a class="boton" [routerLink]="['/panel/apks', apk.id]">Ver detalle →</a>
+      </article>
+    }
+  </div>
+</section>
