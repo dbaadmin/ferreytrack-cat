@@ -1,0 +1,93 @@
+.cabecera-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 14px clamp(20px, 4vw, 56px);
+  border-bottom: 1px solid var(--linea);
+  border-top: 3px solid var(--amarillo);
+  background: #0d0f12;
+}
+
+.identidad {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.marca-simbolo {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 2px solid var(--amarillo);
+  color: var(--amarillo);
+  font-weight: 800;
+}
+
+.identidad strong {
+  display: block;
+  font-size: 16px;
+  letter-spacing: 0.5px;
+}
+
+.identidad em {
+  color: var(--amarillo);
+  font-style: normal;
+}
+
+.identidad div > span {
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+}
+
+.acciones-header {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.rol {
+  padding: 7px 12px;
+  border: 1px solid var(--verde);
+  color: var(--verde);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+.visor-estado {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.visor-estado i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: var(--verde);
+}
+
+button {
+  padding: 9px 14px;
+  border: 1px solid var(--linea);
+  background: transparent;
+  color: var(--texto);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+button:hover {
+  border-color: var(--amarillo);
+  color: var(--amarillo);
+}
