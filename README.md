@@ -10,8 +10,7 @@ Abrir esta carpeta en Visual Studio Code. En un terminar poner en funcionamiento
 ng serve
 ```
 
-Abrir http://localhost:4200. Para usar otro puerto: npm.cmd start -- --port 4204.
-Compilar: npm.cmd run build. Ejecutar pruebas: npm.cmd test.
+Abrir http://localhost:4200.
 
 Las versiones de Angular y TypeScript están declaradas en package.json.
 El proyecto conserva el nombre interno web-app; la carpeta y el repositorio se llaman ferreytrack-cat.
@@ -32,11 +31,3 @@ Las métricas se obtienen de TelemetryMockService y no corresponden a conexiones
 - src/app/models: interfaces TypeScript.
 - src/app/services: servicios de datos y sesión.
 - src/app/guards: control de navegación hacia el panel.
-
-## Colaboración
-
-Este repositorio parte del proyecto compartido por el equipo.
-El primer commit corresponde a su importación y no atribuye la autoría individual de cada archivo.
-Cada integrante debe registrar sus cambios posteriores con su propia identidad Git.
-
-node_modules, dist y la caché de Angular están excluidos mediante .gitignore.
