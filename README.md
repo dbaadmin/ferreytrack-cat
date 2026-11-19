@@ -4,11 +4,10 @@ Frontend académico del Grupo 4 para consultar métricas simuladas de entrenamie
 
 ## Ejecutar
 
-Abrir esta carpeta en Visual Studio Code. En PowerShell:
+Abrir esta carpeta en Visual Studio Code. En un terminar poner en funcionamiento el servidor:
 
 ```powershell
-npm.cmd ci
-npm.cmd start
+ng serve
 ```
 
 Abrir http://localhost:4200. Para usar otro puerto: npm.cmd start -- --port 4204.
