@@ -44,7 +44,7 @@ export class TelemetryMockService {
       version: '3.1.2',
       totalSesiones: 154,
       tasaAprobacion: 76,
-      descripcion: 'Diagnóstico de fallas en motores, relés y cableado mediante lectura de esquemas y pruebas de continuidad.',
+      descripcion: 'Diagnóstico de fallas en motores, sensores y cableado mediante lectura de esquemas y pruebas de continuidad.',
       actividadesTotales: 12,
       duracionEsperadaMin: 30,
     },
