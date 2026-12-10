@@ -15,7 +15,7 @@ git clone https://github.com/dbaadmin/ferreytrack-cat.git
 cd ferreytrack-cat
 ```
 
-El repositorio es privado: cada integrante necesita acceso con su cuenta de GitHub. También se puede descargar desde **Code → Download ZIP**, extraerlo y abrir la carpeta que contiene `package.json`.
+El proyecto se puede descargar desde **Code → Download ZIP**, extraerlo y abrir la carpeta que contiene `package.json`.
 
 URL local: **http://127.0.0.1:4200/**.
 
@@ -114,16 +114,6 @@ En este equipo el Node global antiguo no sirve para Angular 22. Para estos coman
 | `api/tests/` | Reglas de sesiones, fechas y validación |
 | `database/ferreytrack.sql` | Instalación SQL con tablas y las muestras académicas |
 | `infra/` | Empaquetado, comprobaciones y estado AWS sin secretos |
-| `docs/informe/` | Aportes editables al informe: objetivo individual de Roner, arquitectura, modelo de datos y backend |
-
-### Material para el informe
-
-- [Documento editable con los cuatro apartados](docs/informe/Aportes_Informe_FerreyTrack.docx).
-- [Arquitectura desplegada](docs/informe/Diagramas/Arquitectura_AWS.svg).
-- [Modelo de datos](docs/informe/Diagramas/Modelo_de_datos.svg).
-- [Texto para integrar al informe](docs/informe/Texto_para_integrar_al_informe.txt).
-
-El objetivo individual corresponde a **Roner Ruiz Rimachi** y es una propuesta que debe ajustarse al código SO de la rúbrica y a su participación real. Los diagramas también se incluyen en PNG y DOT. Las evidencias de funcionamiento están en `infra/Comprobaciones_AWS.json` y `infra/Comprobaciones_navegador.json`.
 
 Tablas: `ft_usuarios`, `ft_sesiones_auth`, `ft_estudiantes`, `ft_apks`, `ft_actividades_apk`, `ft_visores`, `ft_sesiones_vr`, `ft_sesion_actividades`. Las sesiones y sus actividades se insertan en una transacción. La inicialización utiliza identificadores estables y no reemplaza los datos existentes.
 

@@ -56,3 +56,6 @@ infra/*.zip
 .vscode/mcp.json
 __pycache__/
 *.pyc
+
+# El informe académico se presenta por separado
+docs/informe/
