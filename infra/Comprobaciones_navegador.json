@@ -1,0 +1,26 @@
+{
+  "checkedOn": "2026-12-10",
+  "timeZone": "America/Lima",
+  "api": "https://kj1t7wunv8.execute-api.us-east-1.amazonaws.com/api",
+  "browserChecks": [
+    "Login correcto del instructor Roner",
+    "Indicadores reales: 4 módulos, 6 estudiantes y 12 sesiones",
+    "Alta de estudiante desde formulario",
+    "Edición de estudiante y persistencia después de recargar",
+    "Alta de módulo y tres actividades desde formulario",
+    "Registro de sesión con selección de alumno, fecha y fallo crítico",
+    "Avance 100% y desempeño Requiere refuerzo calculados por el servidor",
+    "Detalle de actividades y tiempos persistidos",
+    "Logout de instructor",
+    "Login lector con acciones de edición ocultas",
+    "Logout lector",
+    "Contraseña incorrecta presenta mensaje del servidor"
+  ],
+  "temporaryUiRecordsRemoved": true,
+  "finalCounts": {
+    "apks": 4,
+    "estudiantes": 6,
+    "sesiones": 12
+  },
+  "note": "Se eliminaron únicamente los tres registros de validación creados durante esta revisión visual."
+}

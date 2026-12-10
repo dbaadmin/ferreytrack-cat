@@ -10,4 +10,5 @@ export interface Apk {
   descripcion: string;
   actividadesTotales: number;
   duracionEsperadaMin: number;
+  actividades?: { id: string; nombre: string; orden: number }[];
 }

@@ -1,7 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { TelemetryMockService } from '../../services/telemetry-mock.service';
+import { TelemetryService } from '../../services/telemetry.service';
 
 @Component({
   selector: 'app-home',
@@ -10,9 +10,9 @@ import { TelemetryMockService } from '../../services/telemetry-mock.service';
   styleUrl: './home.css',
 })
 export class Home {
-  private readonly telemetry = inject(TelemetryMockService);
+  readonly telemetry = inject(TelemetryService);
 
-  readonly resumen = this.telemetry.getResumen();
+  get resumen() { return this.telemetry.getResumen(); }
 
   formatoDuracion(segundos: number): string {
     const minutos = Math.floor(segundos / 60);

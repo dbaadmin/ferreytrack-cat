@@ -8,8 +8,8 @@
   </div>
 
   <div class="acciones-header">
-    <span class="rol">{{ rol }}</span>
-    <span class="visor-estado"><i></i> Visores conectados</span>
+    <span class="rol">{{ auth.usuario()?.nombre }} · {{ auth.rol() }}</span>
+    <span class="visor-estado">Sesiones de prueba</span>
     <button type="button" (click)="cerrarSesion()">Cerrar sesión</button>
   </div>
 </header>

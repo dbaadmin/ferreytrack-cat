@@ -41,5 +41,31 @@ h1, h2, h3, strong { color: var(--texto); }
 .badge--ok { color: var(--ok); background: rgba(53, 196, 106, 0.1); }
 .badge--warn { color: var(--warning); background: rgba(245, 165, 36, 0.1); }
 .badge--danger { color: var(--danger); background: rgba(229, 72, 77, 0.1); }
+.badge--neutral { color: #b9c2cf; background: rgba(185,194,207,.07); }
 
 input, select, button { font-family: inherit; }
+
+.acciones-crud, .acciones-fila { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+body .acciones-crud button, body .acciones-fila button, .aviso-error button {
+  padding:10px 14px; border:1px solid var(--amarillo); background:transparent;
+  color:var(--amarillo); font-family:inherit; font-size:14px; font-weight:600; cursor:pointer; text-transform:none; letter-spacing:0;
+}
+button:disabled { opacity:.45; cursor:not-allowed; }
+button:focus-visible, a:focus-visible { outline:2px solid var(--amarillo); outline-offset:4px; }
+.aviso-error, .aviso-exito { margin:0 0 16px; padding:14px 18px; line-height:1.6; border:1px solid var(--danger); background:rgba(229,72,77,.08); color:var(--texto); }
+.aviso-exito { border-color:var(--ok); background:rgba(53,196,106,.08); }
+.estado-carga { padding:32px; font-size:18px; color:var(--muted); }
+.formulario-edicion { padding:24px; border:1px solid var(--linea); border-top:3px solid var(--amarillo); background:var(--panel); }
+.formulario-edicion h2 { margin:0 0 18px; font-size:21px; }
+.formulario-edicion p { color:var(--muted); }
+.campos-formulario { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; margin:0 0 22px; }
+.formulario-edicion label { display:flex; flex-direction:column; gap:8px; font-size:14px; font-weight:600; }
+.formulario-edicion input, .formulario-edicion select, .formulario-edicion textarea {
+  width:100%; padding:11px 12px; border:1px solid #46505d; background:var(--panel-2); color:var(--texto); font:16px 'Segoe UI',sans-serif; min-height:44px; border-radius:2px;
+}
+.formulario-edicion input:focus, .formulario-edicion textarea:focus, .formulario-edicion select:focus { outline:2px solid var(--amarillo); outline-offset:1px; }
+.formulario-edicion textarea { resize:vertical; }
+.formulario-edicion small, .nota-formulario { color:var(--muted); font-size:14px; font-weight:400; }
+.pasos-formulario { display:flex; flex-direction:column; gap:12px; }
+.paso-formulario { display:grid; grid-template-columns:2fr 1fr 2fr; align-items:end; gap:14px; border-top:1px solid var(--linea); padding:14px 0; }
+@media(max-width:700px) { .campos-formulario, .paso-formulario {grid-template-columns:1fr;} .formulario-edicion {padding:18px;} }

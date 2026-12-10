@@ -18,6 +18,8 @@ export interface Sesion {
   estado: EstadoSesion;
   actividades: Actividad[];
   diagnostico: string;
+  tiempoExcesivo?: boolean;
+  abandono?: boolean;
 }
 
 export interface KpiResumen {

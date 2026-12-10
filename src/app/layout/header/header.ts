@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
+import { TelemetryService } from '../../services/telemetry.service';
 
 @Component({
   selector: 'app-header',
@@ -8,13 +9,13 @@ import { AuthService } from '../../services/auth.service';
   styleUrl: './header.css',
 })
 export class Header {
-  private readonly auth = inject(AuthService);
+  readonly auth = inject(AuthService);
+  private readonly telemetry = inject(TelemetryService);
   private readonly router = inject(Router);
 
-  readonly rol = this.auth.rol;
-
-  cerrarSesion(): void {
-    this.auth.logout();
-    this.router.navigate(['/login']);
+  async cerrarSesion(): Promise<void> {
+    try { await this.auth.logout(); } catch { /* La sesión local se limpia también si falla la red. */ }
+    this.telemetry.limpiar();
+    await this.router.navigate(['/login']);
   }
 }

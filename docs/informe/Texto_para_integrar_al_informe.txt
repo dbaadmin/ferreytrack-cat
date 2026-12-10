@@ -1,0 +1,205 @@
+FerreyTrack CAT
+
+Aportes para el informe final — 10 de diciembre de 2026
+
+1. Objetivo individual propuesto
+
+Integrante: Roner Ruiz Rimachi
+
+Este apartado propone un objetivo y evidencias para la contribución individual. El código y el enunciado del Student Outcome (SO) deben ajustarse al sílabo o a la rúbrica del profesor. Las actividades declaradas en la entrega deben corresponder a la participación real del integrante.
+
+Objetivo general
+
+Diseñar, integrar y evaluar una solución web para consultar y registrar el desempeño de estudiantes en prácticas de capacitación minera, mediante un panel Angular conectado a una API en AWS y una base de datos MySQL, aplicando integridad de datos, control de acceso y validación de resultados con sesiones de prueba.
+
+Objetivos específicos y evidencia
+
+Objetivo específico propuesto	Evidencia del proyecto para sustentarlo
+
+Analizar los datos y las relaciones necesarios para gestionar módulos, estudiantes y sesiones de práctica.	Modelo de ocho tablas, claves foráneas y script SQL con datos iniciales.
+
+Integrar la interfaz con servicios de persistencia y autenticación mediante una API.	Flujo Angular → API Gateway → Lambda → RDS; contrato de rutas y código del backend.
+
+Evaluar la solución con casos válidos, errores de entrada y restricciones por rol.	Resultados registrados de 33 comprobaciones de API y MySQL, pruebas de dominio y revisión del navegador.
+
+Explicar las decisiones técnicas y sus límites mediante documentación verificable.	Diagramas, reglas de desempeño, estructura del backend y alcance descritos en este aporte.
+
+Alineación que debe confirmar el curso
+
+ABET define los Student Outcomes como conocimientos, habilidades y comportamientos que deben alcanzarse al finalizar la formación. Esta propuesta permite documentar análisis, implementación, evaluación y comunicación, pero no asigna un número SO sin conocer la rúbrica del curso.
+
+
+
+
+2. Arquitectura implementada
+
+FerreyTrack CAT utiliza una interfaz Angular local, una API HTTP publicada mediante Amazon API Gateway y una función AWS Lambda que ejecuta la lógica del servidor. Lambda se conecta a MySQL en Amazon RDS dentro de la VPC. Esta integración permite atender solicitudes HTTP y acceder a la base de datos desde el backend.
+
+Figura 1. Componentes desplegados en us-east-1 y flujo de comunicación. SG significa grupo de seguridad. Fuente: infra/estado-aws.json, api/lambda.mjs y api/database.mjs.
+
+El navegador envía JSON por HTTPS y adjunta el JWT en las rutas protegidas. Lambda valida la identidad, el rol y los datos antes de consultar MySQL. La conexión a RDS usa TLS y el puerto 3306; sus grupos de seguridad permiten la comunicación de la función con la base de datos.
+
+Se reutiliza la instancia upc-auth-s5 con un esquema independiente, ferreytrack, y el usuario ferreytrack_app, limitado a SELECT, INSERT, UPDATE y DELETE sobre ese esquema. El frontend se ejecuta en cada equipo; la disponibilidad del servicio depende del Learner Lab y de RDS.
+
+
+
+
+3. Modelo de datos
+
+El modelo relacional separa cuentas de acceso, estudiantes, módulos de capacitación, plantillas de actividades, visores y sesiones. ft_sesion_actividades registra el resultado de cada paso de una sesión. Los estudiantes son entidades de seguimiento y no equivalen a cuentas de inicio de sesión.
+
+Figura 2. Modelo lógico con atributos resumidos. PK: clave primaria; FK: clave foránea; UQ: restricción única. Cada relación une un registro padre con cero o muchos hijos; cada hijo referencia un padre. Fuente: api/schema.sql.
+
+La clave primaria de ft_sesion_actividades es la combinación (sesion_id, actividad_id); cada columna es una clave foránea hacia su tabla respectiva. Así se vinculan sesiones y actividades sin repetir el mismo paso dentro de una sesión. La API exige incluir una vez todos los pasos del módulo y al menos una actividad realizada.
+
+El archivo SQL adjunto contiene todos los atributos, tipos, restricciones e índices. Los campos calculados de cada sesión se guardan como resultados de su evaluación; los totales y promedios del panel se obtienen a partir de la información persistida.
+
+
+
+
+3.1. Diccionario resumido e integridad
+
+Tabla	Función y datos principales
+
+ft_usuarios	Cuenta de acceso: id, usuario y correo únicos, nombre, password_hash, rol INSTRUCTOR o LECTOR y estado activo.
+
+ft_sesiones_auth	Sesión de autenticación: jti único, usuario_id y expiración en segundos desde Unix epoch.
+
+ft_estudiantes	Alumno evaluado: id, código único, nombre y estado activo.
+
+ft_apks	Módulo de capacitación: id, nombre, categoría, versión, descripción, duración esperada en minutos y estado activo.
+
+ft_actividades_apk	Plantilla de pasos: id, apk_id, orden y nombre. La combinación (apk_id, orden) es única.
+
+ft_visores	Catálogo de equipos: id, modelo y estado activo.
+
+ft_sesiones_vr	Práctica: módulo, estudiante, visor y usuario creador; inicio, fin, duración en segundos, actividades, avance, errores, estado, diagnóstico y alertas.
+
+ft_sesion_actividades	Resultado del paso: sesión, actividad, estado, tipo de fallo, tiempo en segundos y descripción del fallo.
+
+Relaciones y conservación del historial
+
+Las claves foráneas exigen que los registros referenciados existan y permiten definir acciones ante su eliminación. En este esquema, MySQL impide eliminar estudiantes, visores, usuarios creadores o módulos referenciados por sesiones; la API traduce los conflictos de borrado en una respuesta 409.
+
+La eliminación de una sesión elimina en cascada sus resultados de actividades. La eliminación de un usuario elimina sus sesiones de autenticación. El borrado de un módulo elimina su plantilla, siempre que las referencias históricas lo permitan. El proyecto conserva estos bloqueos para evitar historiales incompletos.
+
+Tipos y controles
+
+Las tablas usan InnoDB y utf8mb4. Los identificadores son VARCHAR; inicio y fin se almacenan como DATETIME en UTC. Hay controles SQL para fin posterior a inicio, avance de 0 a 100, duración esperada de 1 a 480 minutos y tiempo de actividad no negativo. La API complementa esas restricciones con validaciones de formato, pertenencia de pasos y coherencia de la sesión.
+
+Índices de consulta: (apk_id, inicio), (estudiante_id, inicio) y expiración de autenticaciones. Datos iniciales del ejercicio: 4 módulos, 6 estudiantes y 12 sesiones persistidas. Fuente: api/schema.sql, api/seed.json y comprobaciones adjuntas.
+
+
+
+
+4. Backend implementado
+
+El backend es una API desarrollada con módulos ECMAScript de Node.js. En AWS se ejecuta con Node.js 22, 1.024 MB de memoria y un tiempo máximo configurado de 30 segundos. El handler api/lambda.handler adapta las solicitudes de API Gateway al despachador de rutas. El mismo núcleo puede ejecutarse localmente contra un servidor MySQL configurado.
+
+Archivo	Responsabilidad
+
+api/lambda.mjs	Adaptador de eventos HTTP de Lambda e inicialización administrativa mediante invocación IAM.
+
+api/app.mjs	Rutas, autenticación, permisos, operaciones CRUD y respuestas de error.
+
+api/domain.mjs	Validación de entradas y evaluación de sesiones y actividades.
+
+api/database.mjs	Pool mysql2, consultas, carga del panel y transacciones.
+
+api/schema.sql y seed.json	Estructura de las ocho tablas y datos de demostración.
+
+api/local.mjs e init.mjs	Servidor HTTP local y preparación de la base de datos.
+
+api/tests/domain.test.mjs	Pruebas de las reglas de validación y desempeño.
+
+Autenticación y autorización
+
+El inicio de sesión compara la contraseña con un hash bcrypt. Si es válido, emite un JWT HS256 con vencimiento de 30 minutos y registra su identificador jti en MySQL. Cada petición protegida verifica el token, la sesión vigente y el usuario activo. El cierre de sesión elimina ese jti, de modo que el token deja de autorizar solicitudes.
+
+El rol INSTRUCTOR puede consultar y modificar información. El rol LECTOR solo puede consultar; el servidor responde 403 a sus intentos de escritura. Angular conserva el token en sessionStorage y lo añade mediante un interceptor HTTP. Las restricciones se aplican también en el backend.
+
+Acceso a datos y configuración
+
+Las consultas usan parámetros y las altas de módulos con pasos, así como las de sesiones con sus resultados, se ejecutan en transacciones. Las credenciales de MySQL y el secreto JWT se configuran en variables de entorno de Lambda. La conexión de AWS valida el certificado de RDS y emplea el usuario restringido del esquema.
+
+La API limita los orígenes CORS al frontend local y devuelve errores genéricos ante fallos internos. El control de intentos fallidos de acceso reside en cada proceso Lambda; no constituye un límite distribuido persistente. Fuentes: api/app.mjs, database.mjs, lambda.mjs y estado de despliegue.
+
+
+
+
+4.1. Contrato de la API
+
+URL base desplegada:
+
+https://kj1t7wunv8.execute-api.us-east-1.amazonaws.com/api
+
+Las rutas de la tabla se añaden a esta URL. La consulta de salud y el inicio de sesión son públicos; las demás rutas requieren Authorization: Bearer <token>.
+
+Método y ruta	Operación	Permiso
+
+GET /health	Estado del servicio y conexión MySQL.	Público
+
+POST /auth/login	Autenticar {usuario, contrasena}.	Público
+
+GET /auth/perfil	Obtener el perfil actual.	Ambos roles
+
+POST /auth/logout	Revocar la sesión actual.	Ambos roles
+
+GET /panel, /resumen	Datos e indicadores del panel.	Ambos roles
+
+GET /apks, /estudiantes, /visores, /sesiones	Consultar catálogos e historial.	Ambos roles
+
+GET /apks/{id}, /apks/{id}/kpis, /apks/{id}/sesiones	Detalle, indicadores e historial del módulo.	Ambos roles
+
+GET /estudiantes/{id}, /estudiantes/{id}/sesiones	Detalle e historial del alumno.	Ambos roles
+
+GET /sesiones/{id}	Resultados y actividades de una práctica.	Ambos roles
+
+POST /apks, /estudiantes, /sesiones	Crear módulo, alumno o sesión.	Instructor
+
+PUT /apks/{id}, /estudiantes/{id}	Actualizar módulo o alumno.	Instructor
+
+DELETE /apks/{id}, /estudiantes/{id}, /sesiones/{id}	Eliminar según referencias e integridad.	Instructor
+
+Respuestas y errores
+
+La respuesta JSON contiene statusCode, statusMessage, data, isSucess, id y error. El nombre isSucess se mantiene en el contrato existente. Las altas responden 201; las consultas y operaciones satisfactorias restantes, 200.
+
+Códigos de error: 400 para datos inválidos; 401 para autenticación ausente, inválida o vencida; 403 para permisos insuficientes; 404 para recurso inexistente; 409 para duplicados o referencias históricas; 429 para el límite de intentos de acceso y 500 para un fallo interno.
+
+El panel recibe como máximo las 500 sesiones más recientes y agregados de todo el historial. La interfaz permite consultar el detalle de sesiones y registrar nuevas; la eliminación de sesiones está disponible en la API. Fuente: api/app.mjs y api/database.mjs.
+
+
+
+
+4.2. Reglas, validación y alcance
+
+Evaluación de una sesión
+
+El servidor exige fechas ISO con zona horaria, una duración entre 1 segundo y 24 horas, los pasos del módulo sin duplicados y al menos una actividad realizada. Una actividad puede estar Completada, Con error u Omitida; una actividad con error requiere la descripción del fallo.
+
+Regla	Resultado
+
+Avance	Porcentaje redondeado de pasos realizados respecto del total. Completada y Con error cuentan como realizadas.
+
+Óptimo	Avance ≥ 90%, ningún fallo crítico, hasta 2 errores leves y duración entre 50% y 150% de la esperada.
+
+En progreso	Si no cumple Óptimo: avance ≥ 60%, ningún fallo crítico y ausencia de abandono.
+
+Requiere refuerzo	Cualquier otro caso; un fallo crítico basta para obtener esta clasificación.
+
+Alertas	Tiempo excesivo si supera el 150% esperado. Abandono si está incompleta y dura menos del 50% esperado.
+
+Aprobación del panel	Porcentaje de sesiones clasificadas como Óptimo respecto del total de sesiones.
+
+Ejemplo: una sesión con todos los pasos realizados tiene 100% de avance; si contiene un fallo crítico, su clasificación es Requiere refuerzo. El tiempo por actividad se distribuye entre los pasos realizados y las actividades omitidas reciben cero; se trata de una asignación para datos de prueba. Fuente: api/domain.mjs.
+
+Evidencia disponible al 10 de diciembre de 2026
+
+El registro Comprobaciones_AWS.json contiene 33 comprobaciones aprobadas sobre API Gateway, Lambda y MySQL: autenticación, permisos, CRUD, persistencia, reglas, conflictos por referencias y revocación al cerrar sesión. Los registros creados para esas comprobaciones se eliminaron y se conservaron las 12 sesiones iniciales.
+
+La revisión del navegador registrada en Comprobaciones_navegador.json incluye acceso como Roner y como lector, altas, edición persistida tras recargar, una sesión con fallo crítico y el mensaje de contraseña incorrecta. El backend también cuenta con 10 pruebas de dominio aprobadas. Estos registros se adjuntan como evidencia del proyecto, no como atribución automática de participación individual.
+
+Alcance de esta versión
+
+La solución administra datos de prueba mediante una API real y MySQL persistente. La recepción automática de telemetría desde Unity o Meta Quest queda fuera de esta versión. Angular se ejecuta localmente; la API y RDS requieren que el entorno de AWS Academy permanezca disponible. El paquete general del proyecto contiene las instrucciones de instalación para otros equipos.

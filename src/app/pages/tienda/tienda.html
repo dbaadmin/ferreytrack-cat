@@ -3,10 +3,28 @@
     <div>
       <span class="eyebrow">Mis APKs</span>
       <h1>Catálogo de módulos VR</h1>
-      <p>Aplicaciones de entrenamiento minero instaladas en los visores Meta Quest.</p>
+      <p>Módulos de entrenamiento minero y resultados de las sesiones registradas.</p>
     </div>
-    <span class="total">{{ apks.length }} módulos</span>
+    <div class="acciones-crud"><span class="total">{{ apks.length }} módulos</span>@if (auth.puedeEditar()) { <button type="button" (click)="editar()">Nuevo módulo</button> }</div>
   </header>
+
+  @if (error) { <p class="aviso-error" role="alert">{{ error }}</p> }
+  @if (mensaje) { <p class="aviso-exito" role="status">{{ mensaje }}</p> }
+  @if (mostrarFormulario) {
+    <form class="formulario-edicion" #form="ngForm" (ngSubmit)="guardar(form)">
+      <h2>{{ editando ? 'Editar módulo' : 'Registrar módulo VR' }}</h2>
+      <div class="campos-formulario">
+        <label for="apk-id">Identificador<input id="apk-id" name="id" [(ngModel)]="formulario.id" required minlength="2" maxlength="60" pattern="[a-z0-9]+(-[a-z0-9]+)*" [disabled]="!!editando" placeholder="nuevo-modulo" /></label>
+        <label for="apk-nombre">Nombre<input id="apk-nombre" name="nombre" [(ngModel)]="formulario.nombre" required minlength="3" maxlength="150" /></label>
+        <label for="apk-categoria">Categoría<select id="apk-categoria" name="categoria" [(ngModel)]="formulario.categoria"><option>Mantenimiento</option><option>Diagnóstico</option><option>Troubleshooting</option></select></label>
+        <label for="apk-version">Versión<input id="apk-version" name="version" [(ngModel)]="formulario.version" required maxlength="30" /></label>
+        <label for="apk-duracion">Duración esperada (minutos)<input id="apk-duracion" name="duracion" type="number" [(ngModel)]="formulario.duracionEsperadaMin" required min="1" max="480" step="1" /></label>
+        <label for="apk-descripcion">Descripción<textarea id="apk-descripcion" name="descripcion" [(ngModel)]="formulario.descripcion" required minlength="5" maxlength="2000"></textarea></label>
+        <label for="apk-actividades">Actividades, una por línea<textarea id="apk-actividades" name="actividades" [(ngModel)]="formulario.actividades" [required]="!editando" [disabled]="!!editando" rows="5"></textarea><small>Los pasos quedan asociados al historial del módulo.</small></label>
+      </div>
+      <div class="acciones-crud"><button type="submit" [disabled]="form.invalid || guardando">{{ guardando ? 'Guardando…' : 'Guardar módulo' }}</button><button type="button" (click)="mostrarFormulario=false" [disabled]="guardando">Cancelar</button></div>
+    </form>
+  }
 
   <div class="filtros">
     @for (opcion of categorias; track opcion) {
@@ -36,15 +54,15 @@
         <div class="salud">
           <div class="salud-cabecera">
             <span>Tasa de aprobación</span>
-            <strong>{{ apk.tasaAprobacion }}%</strong>
+            <strong>{{ apk.totalSesiones ? apk.tasaAprobacion + '%' : 'Sin sesiones' }}</strong>
           </div>
           <div class="barra"><i [style.width.%]="apk.tasaAprobacion"></i></div>
-          <span [class]="'badge badge--' + claseSalud(apk.tasaAprobacion)">
-            {{ apk.tasaAprobacion >= 90 ? 'Excelente' : apk.tasaAprobacion >= 80 ? 'Estable' : 'Atención' }}
+          <span [class]="'badge badge--' + claseSalud(apk.tasaAprobacion,apk.totalSesiones)">
+            {{ !apk.totalSesiones ? 'Sin sesiones' : apk.tasaAprobacion >= 90 ? 'Excelente' : apk.tasaAprobacion >= 80 ? 'Estable' : 'Atención' }}
           </span>
         </div>
 
-        <a class="boton" [routerLink]="['/panel/apks', apk.id]">Ver detalle →</a>
+        <div class="acciones-crud"><a class="boton" [routerLink]="['/panel/apks', apk.id]">Ver detalle</a>@if (auth.puedeEditar()) { <button type="button" (click)="editar(apk)" [disabled]="guardando">Editar</button><button type="button" (click)="eliminar(apk)" [disabled]="guardando || apk.totalSesiones>0" title="Solo se pueden eliminar módulos sin sesiones">Eliminar</button> }</div>
       </article>
     }
   </div>

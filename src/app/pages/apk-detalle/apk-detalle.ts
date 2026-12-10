@@ -1,30 +1,65 @@
 import { DatePipe } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Apk } from '../../models/apk';
 import { EstadoSesion, KpiResumen, Sesion } from '../../models/sesion';
-import { TelemetryMockService } from '../../services/telemetry-mock.service';
+import { TelemetryService } from '../../services/telemetry.service';
+import { AuthService } from '../../services/auth.service';
+import { FormsModule, NgForm } from '@angular/forms';
+import { errorMessage } from '../../services/api';
+import { EstadoActividad } from '../../models/actividad';
 
 @Component({
   selector: 'app-apk-detalle',
-  imports: [DatePipe, RouterLink],
+  imports: [DatePipe, RouterLink,FormsModule],
   templateUrl: './apk-detalle.html',
   styleUrl: './apk-detalle.css',
 })
 export class ApkDetalle {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  private readonly telemetry = inject(TelemetryMockService);
+  readonly telemetry = inject(TelemetryService);
+  readonly auth = inject(AuthService);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   readonly estados: Array<EstadoSesion | 'Todos'> = ['Todos', 'Óptimo', 'En progreso', 'Requiere refuerzo'];
 
-  apk!: Apk;
+  apk: Apk | null = null;
   kpis!: KpiResumen;
   sesiones: Sesion[] = [];
   sesionSeleccionada: Sesion | null = null;
   busqueda = '';
   estado: EstadoSesion | 'Todos' = 'Todos';
   fecha = '';
+  mostrarRegistro = false;
+  guardando = false;
+  error = '';
+  mensaje = '';
+  registro = {estudianteId:'',visor:'',inicio:'',duracionMin:20};
+  pasosRegistro: {actividadId:string;nombre:string;estado:EstadoActividad;tipoFallo:'leve'|'critico';detalleFallo:string}[] = [];
+
+  prepararRegistro(): void {
+    if (!this.apk) return;
+    const now = new Date(Date.now()-this.apk.duracionEsperadaMin*60000);
+    const local = new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,16);
+    this.registro = {estudianteId:this.telemetry.getEstudiantes()[0]?.id || '',visor:this.telemetry.getVisores()[0]?.id || '',inicio:local,duracionMin:this.apk.duracionEsperadaMin};
+    this.pasosRegistro = (this.apk.actividades || []).map(item=>({actividadId:item.id,nombre:item.nombre,estado:'Completada',tipoFallo:'leve',detalleFallo:''}));
+    this.error = ''; this.mensaje = ''; this.mostrarRegistro = true;
+  }
+  async registrar(form: NgForm): Promise<void> {
+    if (form.invalid || this.guardando || !this.apk) return;
+    this.guardando = true; this.error = ''; this.mensaje = '';
+    try {
+      const inicio = new Date(this.registro.inicio);
+      const fin = new Date(inicio.getTime()+Number(this.registro.duracionMin)*60000);
+      await this.telemetry.guardar('/sesiones',{apkId:this.apk.id,estudianteId:this.registro.estudianteId,visor:this.registro.visor,inicio:inicio.toISOString(),fin:fin.toISOString(),actividades:this.pasosRegistro});
+      this.sesiones = this.telemetry.getSesiones(this.apk.id); this.kpis = this.telemetry.getKpis(this.apk.id); this.apk = this.telemetry.getApk(this.apk.id)!;
+      this.busqueda = ''; this.fecha = ''; this.estado = 'Todos'; this.mostrarRegistro = false;
+      this.mensaje = 'Sesión guardada. Los indicadores se actualizaron con el nuevo registro.';
+    } catch (error) { this.error = errorMessage(error); }
+    finally { this.guardando = false; this.cdr.markForCheck(); }
+  }
+  @HostListener('document:keydown.escape') cerrarConEscape(): void { this.cerrar(); if (!this.guardando) this.mostrarRegistro = false; }
 
   constructor() {
     const id = this.route.snapshot.paramMap.get('id') ?? '';

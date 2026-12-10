@@ -3,16 +3,16 @@
     <div>
       <span class="eyebrow">Home / Resumen General</span>
       <h1>Bienvenida al panel</h1>
-      <p>Estado general de las prácticas de entrenamiento VR en visores Meta Quest.</p>
+      <p>Estado general de las sesiones de entrenamiento registradas por el instructor.</p>
     </div>
-    <span class="sello">Datos actualizados · Nov 2026</span>
+    <span class="sello">Actualizado {{ telemetry.datos()?.actualizadoEn | date:'dd/MM/yyyy HH:mm' }}</span>
   </header>
 
   <div class="kpi-grid">
     <article class="kpi">
       <span>Módulos VR activos</span>
       <strong>{{ resumen.apks }}</strong>
-      <small>Catálogo instalado</small>
+      <small>Catálogo registrado</small>
     </article>
     <article class="kpi">
       <span>Sesiones registradas</span>
@@ -22,12 +22,12 @@
     <article class="kpi">
       <span>Estudiantes seguidos</span>
       <strong>{{ resumen.estudiantes }}</strong>
-      <small>Con conexiones VR</small>
+      <small>Participantes registrados</small>
     </article>
     <article class="kpi">
       <span>Aprobación global</span>
       <strong>{{ resumen.aprobacionGlobal }}%</strong>
-      <small>Promedio por módulo</small>
+      <small>Sesiones satisfactorias / total</small>
     </article>
   </div>
 

@@ -1,0 +1,23 @@
+digraph ER {
+graph [rankdir=TB, bgcolor="white", nodesep=0.36, ranksep=0.55, pad=0.18, splines=polyline];
+node [shape=plain,fontname="Times New Roman",fontsize=12];
+edge [color="#59717C",fontcolor="#173C50",fontname="Times New Roman",fontsize=10,dir=both,arrowtail=none,arrowhead=none,labeldistance=1.7];
+u [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" COLOR="#AAB6BF"><TR><TD BGCOLOR="#173C50"><FONT COLOR="white"><B>ft_usuarios</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#F7F9FA">PK id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#F7F9FA">UQ usuario, correo</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#F7F9FA">nombre, rol, password_hash</TD></TR></TABLE>>];
+auth [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" COLOR="#AAB6BF"><TR><TD BGCOLOR="#173C50"><FONT COLOR="white"><B>ft_sesiones_auth</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#F7F9FA">PK jti</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#F7F9FA">FK usuario_id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#F7F9FA">expira</TD></TR></TABLE>>];
+e [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" COLOR="#AAB6BF"><TR><TD BGCOLOR="#173C50"><FONT COLOR="white"><B>ft_estudiantes</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#F7F9FA">PK id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#F7F9FA">UQ codigo</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#F7F9FA">nombre, activo</TD></TR></TABLE>>];
+a [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" COLOR="#AAB6BF"><TR><TD BGCOLOR="#173C50"><FONT COLOR="white"><B>ft_apks</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#F7F9FA">PK id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#F7F9FA">nombre, categoria, version</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#F7F9FA">duracion_esperada_min</TD></TR></TABLE>>];
+v [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" COLOR="#AAB6BF"><TR><TD BGCOLOR="#173C50"><FONT COLOR="white"><B>ft_visores</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#F7F9FA">PK id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#F7F9FA">modelo, activo</TD></TR></TABLE>>];
+t [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" COLOR="#AAB6BF"><TR><TD BGCOLOR="#173C50"><FONT COLOR="white"><B>ft_actividades_apk</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#F7F9FA">PK id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#F7F9FA">FK apk_id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#F7F9FA">orden, nombre</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#F7F9FA">UQ (apk_id, orden)</TD></TR></TABLE>>];
+s [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" COLOR="#AAB6BF"><TR><TD BGCOLOR="#173C50"><FONT COLOR="white"><B>ft_sesiones_vr</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#F7F9FA">PK id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#F7F9FA">FK apk_id, estudiante_id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#F7F9FA">FK visor_id, creado_por</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#F7F9FA">inicio, fin, duracion_seg</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#F7F9FA">avance, estado y métricas</TD></TR></TABLE>>];
+d [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" COLOR="#AAB6BF"><TR><TD BGCOLOR="#173C50"><FONT COLOR="white"><B>ft_sesion_actividades</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#F7F9FA">PK (sesion_id, actividad_id)</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#F7F9FA">FK sesion_id; FK actividad_id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#F7F9FA">estado, tipo_fallo</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#F7F9FA">tiempo_seg, detalle_fallo</TD></TR></TABLE>>];
+{rank=same;u;e;a;v;}
+{rank=same;auth;s;t;}
+u->auth [taillabel="1",headlabel="0..N"];
+u->s [taillabel="1",headlabel="0..N",label="creado_por"];
+e->s [taillabel="1",headlabel="0..N"];
+a->s [taillabel="1",headlabel="0..N"];
+v->s [taillabel="1",headlabel="0..N"];
+a->t [taillabel="1",headlabel="0..N"];
+s->d [taillabel="1",headlabel="0..N"];
+t->d [taillabel="1",headlabel="0..N"];
+}

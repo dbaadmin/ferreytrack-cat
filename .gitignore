@@ -42,10 +42,17 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
-
-# Archivos locales de entorno y credenciales
+**/node_modules/
 .env
 .env.*
 !.env.example
-*.pem
+!**/.env.example
+*.pem.key
 *.key
+.aws/
+infra/*.zip
+
+# Archivos locales de herramientas
+.vscode/mcp.json
+__pycache__/
+*.pyc

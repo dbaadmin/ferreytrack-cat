@@ -5,8 +5,21 @@
       <h1>Seguimiento de participantes</h1>
       <p>Consulte últimas conexiones, tiempo acumulado en VR y el historial completo por alumno.</p>
     </div>
-    <span class="total">{{ estudiantes.length }} registrados</span>
+    <div class="acciones-crud"><span class="total">{{ estudiantes.length }} registrados</span>@if (auth.puedeEditar()) { <button type="button" (click)="editar()">Nuevo estudiante</button> }</div>
   </header>
+
+  @if (error) { <p class="aviso-error" role="alert">{{ error }}</p> }
+  @if (mensaje) { <p class="aviso-exito" role="status">{{ mensaje }}</p> }
+  @if (mostrarFormulario) {
+    <form class="formulario-edicion" #form="ngForm" (ngSubmit)="guardar(form)">
+      <h2>{{ editando ? 'Editar estudiante' : 'Registrar estudiante' }}</h2>
+      <div class="campos-formulario">
+        <label for="est-nombre">Nombre completo<input id="est-nombre" name="nombre" [(ngModel)]="formulario.nombre" required minlength="3" maxlength="120" /></label>
+        <label for="est-codigo">Código<input id="est-codigo" name="codigo" [(ngModel)]="formulario.codigo" required minlength="2" maxlength="40" /></label>
+      </div>
+      <div class="acciones-crud"><button type="submit" [disabled]="form.invalid || guardando">{{ guardando ? 'Guardando…' : 'Guardar estudiante' }}</button><button type="button" (click)="mostrarFormulario=false" [disabled]="guardando">Cancelar</button></div>
+    </form>
+  }
 
   <article class="tarjeta-tabla">
     <div class="tarjeta-cabecera">
@@ -39,7 +52,7 @@
                 <strong>{{ estudiante.nombre }}</strong>
                 <small>{{ estudiante.codigo }}</small>
               </td>
-              <td>{{ estudiante.ultimaConexion | date: 'dd/MM/yyyy HH:mm' }}</td>
+              <td>{{ estudiante.ultimaConexion ? (estudiante.ultimaConexion | date: 'dd/MM/yyyy HH:mm') : 'Sin sesiones' }}</td>
               <td><strong>{{ estudiante.apksPracticadas }}</strong></td>
               <td>{{ formatoDuracion(estudiante.tiempoTotalMin * 60) }}</td>
               <td>
@@ -47,7 +60,7 @@
                 <small>{{ estudiante.promedioAvance }}%</small>
               </td>
               <td><span [class]="'badge badge--' + claseEstado(estudiante.estado)">{{ estudiante.estado }}</span></td>
-              <td><button type="button" (click)="verHistorial(estudiante)">Ver historial</button></td>
+              <td><div class="acciones-fila"><button type="button" (click)="verHistorial(estudiante)">Ver historial</button>@if (auth.puedeEditar()) { <button type="button" (click)="editar(estudiante)" [disabled]="guardando">Editar</button><button type="button" (click)="eliminar(estudiante)" [disabled]="guardando || (estudiante.totalSesiones || 0)>0" title="Solo se pueden eliminar estudiantes sin sesiones asociadas">Eliminar</button> }</div></td>
             </tr>
           } @empty {
             <tr><td colspan="7" class="vacio">No hay estudiantes con ese filtro.</td></tr>

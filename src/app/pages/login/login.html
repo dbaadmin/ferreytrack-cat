@@ -2,7 +2,7 @@
   <div class="login-panel">
     <span class="etiqueta">Acceso restringido</span>
     <h2>Panel de Métricas VR</h2>
-    <p class="intro">Ingrese con su cuenta de profesor para consultar la telemetría de los visores Meta Quest.</p>
+    <p class="intro">Ingrese con su cuenta docente para consultar y administrar las sesiones de entrenamiento.</p>
 
     <form #form="ngForm" (ngSubmit)="ingresar(form)" novalidate>
       <label for="usuario">Usuario o correo</label>
@@ -38,10 +38,10 @@
       }
 
       @if (error) {
-        <div class="alerta">Credenciales incorrectas. Verifique los datos e intente nuevamente.</div>
+        <div class="alerta" role="alert">{{ error }}</div>
       }
 
-      <button class="boton boton-primario" type="submit" [disabled]="form.invalid">Ingresar</button>
+      <button class="boton boton-primario" type="submit" [disabled]="form.invalid || cargando">{{ cargando ? 'Ingresando…' : 'Ingresar' }}</button>
     </form>
 
     <div class="demo">
@@ -59,6 +59,6 @@
       <li>Historial de conexiones por estudiante</li>
       <li>Diagnóstico granular de cada sesión</li>
     </ul>
-    <span class="modo">Modo Demo / Datos Simulados</span>
+    <span class="modo">Datos de prueba · Acceso validado por el servidor</span>
   </aside>
 </section>

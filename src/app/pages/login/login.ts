@@ -1,8 +1,10 @@
-import { Component, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { UsuarioLogin } from '../../models/usuario-login';
 import { AuthService } from '../../services/auth.service';
+import { TelemetryService } from '../../services/telemetry.service';
+import { errorMessage } from '../../services/api';
 
 @Component({
   selector: 'app-login',
@@ -13,22 +15,24 @@ import { AuthService } from '../../services/auth.service';
 export class Login {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly telemetry = inject(TelemetryService);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   credenciales: UsuarioLogin = { usuario: '', contrasena: '' };
-  error = false;
+  error = inject(ActivatedRoute).snapshot.queryParamMap.has('sesion') ? 'Tu sesión venció. Vuelve a ingresar.' : '';
+  cargando = false;
 
-  ingresar(form: NgForm): void {
-    if (form.invalid) {
+  async ingresar(form: NgForm): Promise<void> {
+    if (form.invalid || this.cargando) {
       return;
     }
 
-    const valido = this.auth.login(this.credenciales.usuario, this.credenciales.contrasena);
-
-    if (valido) {
-      this.error = false;
-      this.router.navigate(['/panel/home']);
-    } else {
-      this.error = true;
-    }
+    this.cargando = true; this.error = '';
+    try {
+      await this.auth.login(this.credenciales.usuario,this.credenciales.contrasena);
+      this.telemetry.limpiar();
+      await this.router.navigate(['/panel/home']);
+    } catch (error) { this.error = errorMessage(error); }
+    finally { this.cargando = false; this.cdr.markForCheck(); }
   }
 }

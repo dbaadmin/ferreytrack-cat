@@ -1,0 +1,26 @@
+digraph AWS {
+graph [rankdir=TB,bgcolor="white",nodesep=0.3,ranksep=0.32,pad=0.12,fontname="Times New Roman",fontsize=13];
+node [shape=box,style="rounded,filled",fillcolor="#F7F9FA",color="#AAB6BF",fontname="Times New Roman",fontsize=13,margin="0.18,0.1"];
+edge [fontname="Times New Roman",fontsize=11,color="#59717C",fontcolor="#173C50"];
+browser [label="Navegador del instructor o lector
+Angular 22 en el equipo del usuario
+http://127.0.0.1:4200"];
+subgraph cluster_aws { label="AWS Academy Learner Lab — us-east-1"; color="#B5C3CB"; style="rounded";
+gw [label="Amazon API Gateway
+HTTP API ferreytrack-api
+HTTPS + CORS",fillcolor="#E8F0F4"];
+subgraph cluster_vpc {label="VPC — acceso privado a MySQL";color="#BCCABF";style="rounded";
+lambda [label="AWS Lambda ferreytrack-api
+Node.js 22 / validación / roles / JWT
+Reglas de desempeño / consultas SQL",fillcolor="#EAF2EA"];
+rds [shape=cylinder,label="Amazon RDS MySQL 8.4
+Instancia existente: upc-auth-s5
+Esquema propio: ferreytrack
+Usuario limitado: ferreytrack_app",fillcolor="#F6F0DE"];
+lambda->rds [label="mysql2 / TLS / TCP 3306
+SG de Lambda → SG de RDS",dir=both];
+}
+gw->lambda [label="Integración AWS_PROXY",dir=both];
+}
+browser->gw [label="HTTPS / JSON / Bearer JWT",dir=both];
+}

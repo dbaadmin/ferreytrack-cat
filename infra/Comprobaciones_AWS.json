@@ -1,0 +1,160 @@
+{
+  "verifiedAt": "2026-12-10T22:15:11.958Z",
+  "timeZone": "America/Lima",
+  "api": "https://kj1t7wunv8.execute-api.us-east-1.amazonaws.com/api",
+  "complete": true,
+  "health": {
+    "status": 200,
+    "body": {
+      "statusCode": 200,
+      "statusMessage": null,
+      "data": {
+        "servicio": "FerreyTrack CAT API",
+        "baseDatos": "MySQL",
+        "esquema": "ferreytrack",
+        "plataforma": "AWS Lambda",
+        "datos": "Sesiones de prueba persistidas",
+        "fecha": "2026-12-10T22:17:57.726Z"
+      },
+      "isSucess": true,
+      "id": null,
+      "error": null
+    }
+  },
+  "checks": [
+    {
+      "name": "Health confirma AWS Lambda, MySQL y esquema ferreytrack",
+      "passed": true
+    },
+    {
+      "name": "El panel rechaza solicitudes sin sesión",
+      "passed": true
+    },
+    {
+      "name": "Contraseña incorrecta rechazada",
+      "passed": true
+    },
+    {
+      "name": "Una cadena SQL no evita la autenticación",
+      "passed": true
+    },
+    {
+      "name": "Login instructor devuelve a Roner",
+      "passed": true
+    },
+    {
+      "name": "Perfil autenticado no expone el hash",
+      "passed": true
+    },
+    {
+      "name": "Un JWT manipulado es rechazado",
+      "passed": true
+    },
+    {
+      "name": "Panel consulta catálogo, estudiantes y sesiones persistidas",
+      "passed": true
+    },
+    {
+      "name": "Catálogo y KPIs por módulo usan la misma aprobación",
+      "passed": true
+    },
+    {
+      "name": "Login de solo consulta",
+      "passed": true
+    },
+    {
+      "name": "Lector puede consultar el panel",
+      "passed": true
+    },
+    {
+      "name": "Lector no puede crear estudiantes",
+      "passed": true
+    },
+    {
+      "name": "POST crea un estudiante en MySQL",
+      "passed": true
+    },
+    {
+      "name": "Un código de estudiante duplicado devuelve 409",
+      "passed": true
+    },
+    {
+      "name": "PUT actualiza al estudiante",
+      "passed": true
+    },
+    {
+      "name": "Una consulta nueva confirma la edición persistida",
+      "passed": true
+    },
+    {
+      "name": "POST crea un módulo con sus actividades",
+      "passed": true
+    },
+    {
+      "name": "GET del módulo devuelve sus pasos y cero sesiones",
+      "passed": true
+    },
+    {
+      "name": "PUT actualiza la versión del módulo",
+      "passed": true
+    },
+    {
+      "name": "POST registra una sesión y el servidor calcula 100% y Óptimo",
+      "passed": true
+    },
+    {
+      "name": "Los tiempos de las actividades suman la duración de sesión",
+      "passed": true
+    },
+    {
+      "name": "El resumen se actualiza desde MySQL",
+      "passed": true
+    },
+    {
+      "name": "El historial incluye la nueva sesión",
+      "passed": true
+    },
+    {
+      "name": "No se elimina un estudiante con historial",
+      "passed": true
+    },
+    {
+      "name": "No se elimina un módulo con historial",
+      "passed": true
+    },
+    {
+      "name": "El lector no puede borrar sesiones",
+      "passed": true
+    },
+    {
+      "name": "DELETE elimina la sesión temporal",
+      "passed": true
+    },
+    {
+      "name": "La sesión eliminada ya no se consulta",
+      "passed": true
+    },
+    {
+      "name": "DELETE elimina el módulo temporal sin historial",
+      "passed": true
+    },
+    {
+      "name": "DELETE elimina el estudiante temporal sin historial",
+      "passed": true
+    },
+    {
+      "name": "Los datos previos conservan el total de sesiones",
+      "passed": true
+    },
+    {
+      "name": "Logout revoca la sesión del lector",
+      "passed": true
+    },
+    {
+      "name": "Logout revoca la sesión del instructor",
+      "passed": true
+    }
+  ],
+  "failure": null,
+  "cleanupFailure": null
+}

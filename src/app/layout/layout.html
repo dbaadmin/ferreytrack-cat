@@ -1,6 +1,13 @@
 <app-header></app-header>
 <app-sidebar></app-sidebar>
 <main class="contenido-panel">
-  <router-outlet></router-outlet>
+  @if (telemetry.error()) {
+    <div class="aviso-error" role="alert">{{ telemetry.error() }} <button type="button" (click)="recargar()" [disabled]="telemetry.cargando()">Reintentar</button></div>
+  }
+  @if (telemetry.datos()) {
+    <router-outlet></router-outlet>
+  } @else if (telemetry.cargando()) {
+    <p class="estado-carga" role="status">Cargando el panel…</p>
+  }
 </main>
 <app-footer></app-footer>

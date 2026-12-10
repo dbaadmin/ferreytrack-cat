@@ -1,0 +1,32 @@
+FERREYTRACK CAT - VERSION INTEGRADA CON AWS Y MYSQL
+Preparado el 10/12/2026, hora de Lima.
+
+Abrir la aplicacion: http://127.0.0.1:4200/
+Si el servidor esta detenido, ejecutar INICIAR_LOCAL.cmd.
+En otro equipo: instalar Node 24.15+ (rama 24), ejecutar npm.cmd ci y luego npm.cmd start.
+
+Instructor Roner: profesor / ferrey2026
+Solo consulta: consulta / consulta2026
+Son cuentas del ejercicio, distintas de la cuenta personal de AWS Academy.
+
+La API y MySQL funcionan en AWS. El frontend se ejecuta localmente.
+El laboratorio y la instancia RDS deben estar disponibles.
+La configuracion publica esta en public/config.json.
+
+Datos iniciales: 4 modulos, 6 estudiantes y 12 sesiones de prueba persistidas.
+Funciones: autenticacion, permisos, catalogo, historial, mantenimiento de
+estudiantes/modulos y registro de sesiones con actividades y desempeno calculado.
+
+README.md: guia completa de uso, instalacion, arquitectura y recursos AWS.
+database/ferreytrack.sql: tablas y datos iniciales para MySQL.
+api/: codigo del servidor y pruebas de reglas de datos.
+src/: codigo Angular.
+dist/web-app/browser/: frontend compilado; requiere servidor HTTP.
+infra/ferreytrack-api.zip: paquete listo para la funcion Lambda existente.
+infra/Comprobaciones_AWS.json: 33 comprobaciones reales aprobadas.
+infra/Comprobaciones_navegador.json: comprobaciones visuales y persistencia.
+
+No se incluyen claves personales, credenciales temporales de AWS,
+la contrasena privada de MySQL ni el secreto JWT.
+El video del ejercicio de Semana 05 pertenece a la entrega anterior;
+este paquete corresponde al avance final de FerreyTrack CAT.

@@ -4,8 +4,8 @@
     <span>Centro de Capacitación Técnica · División Minería</span>
   </div>
   <div class="pie-derecho">
-    <span><i></i> Estado: conectado</span>
-    <span>Modo Demo / Datos Simulados</span>
-    <span>v1.0.0</span>
+    <span>{{ telemetry.error() ? 'Conexión pendiente' : telemetry.datos() ? 'Datos consultados correctamente' : 'Consultando servicio' }}</span>
+    <span>Datos de prueba</span>
+    <span>v2.0.0</span>
   </div>
 </footer>

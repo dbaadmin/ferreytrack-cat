@@ -4,5 +4,8 @@ export interface Actividad {
   nombre: string;
   estado: EstadoActividad;
   tiempoMin: number;
-  detalleFallo?: string;
+  detalleFallo?: string | null;
+  actividadId?: string;
+  tipoFallo?: 'leve' | 'critico' | null;
+  tiempoSeg?: number;
 }

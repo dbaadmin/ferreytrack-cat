@@ -22,6 +22,7 @@ export const routes: Routes = [
     path: 'panel',
     component: Layout,
     canActivate: [authGuard],
+    canActivateChild: [authGuard],
     children: [
       { path: '', redirectTo: 'home', pathMatch: 'full' },
       { path: 'home', component: Home, title: 'Resumen General | FerreyTrack CAT' },

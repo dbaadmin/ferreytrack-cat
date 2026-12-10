@@ -1,0 +1,130 @@
+{
+  "connected": true,
+  "busy": false,
+  "phase": "FerreyTrack conectado a AWS Lambda y MySQL. El frontend ya apunta a la API real.",
+  "inventory": {
+    "account": "663911684754",
+    "region": "us-east-1",
+    "databases": [
+      {
+        "name": "upc-auth-s5",
+        "status": "available",
+        "engine": "mysql"
+      }
+    ],
+    "functions": [
+      "RedshiftEventSubscription",
+      "MainMonitoringFunction",
+      "ModLabRole",
+      "funEmpleado",
+      "upc-auth-s5",
+      "RoleCreationFunction",
+      "RedshiftOverwatch",
+      "pc2-techstore"
+    ],
+    "apis": [
+      {
+        "name": "pc2-techstore",
+        "id": "by9cr5jr7k"
+      },
+      {
+        "name": "apiEmpleados",
+        "id": "o988w7e94c"
+      },
+      {
+        "name": "upc-auth-s5",
+        "id": "y8kuwotv1e"
+      }
+    ],
+    "defaultVpc": "vpc-0048aa44e2aae3989"
+  },
+  "result": {
+    "project": "ferreytrack",
+    "account": "663911684754",
+    "region": "us-east-1",
+    "databaseInstance": "upc-auth-s5",
+    "schema": "ferreytrack",
+    "databaseUser": "ferreytrack_app",
+    "rdsHost": "upc-auth-s5.csp3b0ggwu41.us-east-1.rds.amazonaws.com",
+    "engineVersion": "8.4.11",
+    "lambda": "ferreytrack-api",
+    "runtime": "nodejs22.x",
+    "handler": "api/lambda.handler",
+    "memoryMB": 1024,
+    "role": "LabRole",
+    "vpc": "vpc-0048aa44e2aae3989",
+    "subnets": [
+      "subnet-02787c2cafef4739b",
+      "subnet-0a9c2861ea9174713"
+    ],
+    "securityGroups": {
+      "lambda": "sg-01f882b9afddb00cb",
+      "mysql": "sg-0fc3adcdaa7b60936"
+    },
+    "apiId": "kj1t7wunv8",
+    "apiUrl": "https://kj1t7wunv8.execute-api.us-east-1.amazonaws.com/api",
+    "origins": [
+      "http://127.0.0.1:4200",
+      "http://localhost:4200"
+    ],
+    "health": {
+      "statusCode": 200,
+      "statusMessage": null,
+      "data": {
+        "servicio": "FerreyTrack CAT API",
+        "baseDatos": "MySQL",
+        "esquema": "ferreytrack",
+        "plataforma": "AWS Lambda",
+        "datos": "Sesiones de prueba persistidas",
+        "fecha": "2026-12-10T22:16:59.546Z"
+      },
+      "isSucess": true,
+      "id": null,
+      "error": null
+    },
+    "verifiedAt": "2026-12-10T22:13:59.586Z"
+  },
+  "error": null,
+  "logs": [
+    {
+      "time": "2026-12-10T22:05:17.865Z",
+      "message": "Sesión de AWS verificada. Inventario disponible; todavía no se desplegó FerreyTrack."
+    },
+    {
+      "time": "2026-12-10T22:07:44.140Z",
+      "message": "Preparando acceso privado de FerreyTrack al servidor MySQL existente."
+    },
+    {
+      "time": "2026-12-10T22:07:46.872Z",
+      "message": "Creando la API Lambda de FerreyTrack con LabRole."
+    },
+    {
+      "time": "2026-12-10T22:11:36.476Z",
+      "message": "Creando el esquema propio, las tablas y los datos de prueba en MySQL."
+    },
+    {
+      "time": "2026-12-10T22:11:40.293Z",
+      "message": "Limitando la conexión de la aplicación a sus propias tablas."
+    },
+    {
+      "time": "2026-12-10T22:11:47.621Z",
+      "message": "Conectando API Gateway y configurando el acceso del panel local."
+    },
+    {
+      "time": "2026-12-10T22:11:52.747Z",
+      "message": "FerreyTrack conectado a AWS Lambda y MySQL. El frontend ya apunta a la API real."
+    },
+    {
+      "time": "2026-12-10T22:13:40.102Z",
+      "message": "Preparando acceso privado de FerreyTrack al servidor MySQL existente."
+    },
+    {
+      "time": "2026-12-10T22:13:57.167Z",
+      "message": "Conectando API Gateway y configurando el acceso del panel local."
+    },
+    {
+      "time": "2026-12-10T22:13:59.588Z",
+      "message": "FerreyTrack conectado a AWS Lambda y MySQL. El frontend ya apunta a la API real."
+    }
+  ]
+}

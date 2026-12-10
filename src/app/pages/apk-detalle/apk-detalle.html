@@ -1,3 +1,4 @@
+@if (apk) {
 <section class="pagina">
   <a class="volver" routerLink="/panel/apks">← Volver a Mis APKs</a>
 
@@ -7,8 +8,36 @@
       <h1>{{ apk.nombre }}</h1>
       <p>{{ apk.descripcion }}</p>
     </div>
-    <span class="sello">Últimas conexiones y métricas de sesión</span>
+    <div class="acciones-crud"><span class="sello">Sesiones de prueba registradas</span>@if (auth.puedeEditar()) { <button type="button" (click)="prepararRegistro()">Registrar sesión</button> }</div>
   </header>
+
+  @if (error) { <p class="aviso-error" role="alert">{{ error }}</p> }
+  @if (mensaje) { <p class="aviso-exito" role="status">{{ mensaje }}</p> }
+  @if (mostrarRegistro) {
+    <form class="formulario-edicion" #registroForm="ngForm" (ngSubmit)="registrar(registroForm)">
+      <h2>Registrar sesión de prueba</h2>
+      <p>Selecciona los resultados de cada actividad. El avance y el desempeño se calculan al guardar.</p>
+      <div class="campos-formulario">
+        <label for="sesion-estudiante">Estudiante<select id="sesion-estudiante" name="estudiante" [(ngModel)]="registro.estudianteId" required>@for (estudiante of telemetry.getEstudiantes();track estudiante.id) { <option [value]="estudiante.id">{{ estudiante.nombre }} · {{ estudiante.codigo }}</option> }</select></label>
+        <label for="sesion-visor">Visor de referencia<select id="sesion-visor" name="visor" [(ngModel)]="registro.visor" required>@for (visor of telemetry.getVisores();track visor.id) { <option [value]="visor.id">{{ visor.id }}</option> }</select></label>
+        <label for="sesion-inicio">Inicio (hora local)<input id="sesion-inicio" name="inicio" type="datetime-local" [(ngModel)]="registro.inicio" required /></label>
+        <label for="sesion-duracion">Duración (minutos)<input id="sesion-duracion" name="duracion" type="number" [(ngModel)]="registro.duracionMin" required min="1" max="1440" step="1" /></label>
+      </div>
+      <div class="pasos-formulario">
+        @for (paso of pasosRegistro;track paso.actividadId) {
+          <div class="paso-formulario">
+            <label [for]="'estado-'+paso.actividadId">{{ paso.nombre }}<select [id]="'estado-'+paso.actividadId" [name]="'estado-'+paso.actividadId" [(ngModel)]="paso.estado"><option>Completada</option><option>Con error</option><option>Omitida</option></select></label>
+            @if (paso.estado==='Con error') {
+              <label [for]="'fallo-'+paso.actividadId">Tipo de fallo<select [id]="'fallo-'+paso.actividadId" [name]="'fallo-'+paso.actividadId" [(ngModel)]="paso.tipoFallo"><option value="leve">Leve</option><option value="critico">Crítico</option></select></label>
+              <label [for]="'detalle-'+paso.actividadId">Detalle<input [id]="'detalle-'+paso.actividadId" [name]="'detalle-'+paso.actividadId" [(ngModel)]="paso.detalleFallo" required minlength="3" maxlength="1000" /></label>
+            }
+          </div>
+        }
+      </div>
+      <p class="nota-formulario">El tiempo total se distribuye entre las actividades realizadas; las omitidas registran cero segundos.</p>
+      <div class="acciones-crud"><button type="submit" [disabled]="registroForm.invalid || guardando">{{ guardando ? 'Guardando…' : 'Guardar sesión' }}</button><button type="button" (click)="mostrarRegistro=false" [disabled]="guardando">Cancelar</button></div>
+    </form>
+  }
 
   <div class="kpi-grid">
     <article class="kpi"><span>Total de conexiones</span><strong>{{ kpis.totalSesiones }}</strong><small>Sesiones ejecutadas</small></article>
@@ -65,9 +94,9 @@
               </td>
               <td>
                 <strong>{{ formatoDuracion(sesion.duracionSeg) }}</strong>
-                @if (sesion.duracionSeg > 1800) {
+                @if (sesion.tiempoExcesivo) {
                   <small class="alerta-tiempo">Tiempo excesivo</small>
-                } @else if (sesion.duracionSeg < 600) {
+                } @else if (sesion.abandono) {
                   <small class="alerta-tiempo">Abandono temprano</small>
                 }
               </td>
@@ -91,17 +120,18 @@
     </div>
   </article>
 </section>
+}
 
 @if (sesionSeleccionada) {
   <div class="modal-fondo" (click)="cerrar()">
-    <div class="modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="detalle-sesion-titulo" (click)="$event.stopPropagation()">
       <div class="modal-cabecera">
         <div>
           <span class="eyebrow">Detalle granular de sesión · {{ sesionSeleccionada.id }}</span>
-          <h2>{{ nombreEstudiante(sesionSeleccionada.estudianteId) }}</h2>
+          <h2 id="detalle-sesion-titulo">{{ nombreEstudiante(sesionSeleccionada.estudianteId) }}</h2>
           <p>{{ sesionSeleccionada.visor }} · {{ sesionSeleccionada.inicio | date: 'dd/MM/yyyy HH:mm' }}</p>
         </div>
-        <button type="button" class="cerrar" (click)="cerrar()">✕</button>
+        <button type="button" class="cerrar" aria-label="Cerrar detalle" (click)="cerrar()">✕</button>
       </div>
 
       <h3>Desglose de actividades</h3>
@@ -115,7 +145,7 @@
                 <small class="fallo">{{ actividad.detalleFallo }}</small>
               }
             </div>
-            <span class="tiempo">{{ actividad.tiempoMin }} min</span>
+            <span class="tiempo">{{ formatoDuracion(actividad.tiempoSeg ?? actividad.tiempoMin*60) }}</span>
             <span [class]="'badge badge--' + claseActividad(actividad.estado)">{{ actividad.estado }}</span>
           </div>
         }
